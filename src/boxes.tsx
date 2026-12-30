@@ -187,6 +187,11 @@ export function BoxPage({ data, uid }: Props) {
           {busy && <small>Saving…</small>}
         </>
       )}
+      {box && (
+        <Link className="btn soft" to={`/edit/box/${box.id}`}>
+          Edit box
+        </Link>
+      )}
       <h2>Contents ({items.length})</h2>
       {box && data.items.some((i) => !i.box_id) && (
         <select
@@ -243,25 +248,9 @@ export function BoxPage({ data, uid }: Props) {
               </option>
             ))}
           </select>
-          <button
-            className="tag"
-            disabled={busy}
-            onClick={() =>
-              confirm(`Delete ${i.name}?`) &&
-              run(async () => {
-                if (i.photos.length)
-                  check(
-                    await db.storage
-                      .from("photos")
-                      .remove(i.photos.map((p) => p.path)),
-                  );
-                check(await db.from("items").delete().eq("id", i.id));
-                await refresh();
-              })
-            }
-          >
-            Delete
-          </button>
+          <Link className="tag" to={`/edit/item/${i.id}`}>
+            Edit
+          </Link>
         </div>
       ))}
       <div className="bottom">

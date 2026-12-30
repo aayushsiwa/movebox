@@ -8,6 +8,7 @@ import { Login, Setup, Home, Family } from "./home";
 import { BoxPage, NewBox, AddItem, Label, Scan } from "./boxes";
 import { Labels } from "./labels";
 import { Toaster } from "sonner";
+import { EditBox, EditItem } from "./edit";
 import "./style.css";
 
 const client = new QueryClient();
@@ -54,6 +55,8 @@ function Signed({ uid }: { uid: string }) {
       <Route path="/family" element={<Family {...p} />} />
       <Route path="/new" element={<NewBox {...p} />} />
       <Route path="/labels" element={<Labels {...p} />} />
+      <Route path="/edit/box/:id" element={<EditBox {...p} />} />
+      <Route path="/edit/item/:id" element={<EditItem {...p} />} />
       <Route path="/scan" element={<Scan {...p} />} />
       <Route path="/add/:id" element={<AddItem {...p} />} />
       <Route path="/box/:id" element={<BoxPage {...p} />} />
