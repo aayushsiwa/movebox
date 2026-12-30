@@ -8,6 +8,12 @@ export const Back = ({ to = "/" }) => (
   </Link>
 );
 
+export const Fab = ({ box = "loose" }) => (
+  <Link className="fab noprint" to={`/add/${box}`} aria-label="Add item">
+    +
+  </Link>
+);
+
 export function PackingBox() {
   const still = useReducedMotion();
   const drop = (delay: number) => ({

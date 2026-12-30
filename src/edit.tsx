@@ -1,7 +1,16 @@
 import { useRef, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { db, check, upload, useSave, useRefresh, Img, Pick } from "./data";
+import {
+  db,
+  check,
+  upload,
+  useSave,
+  useRefresh,
+  Img,
+  Pick,
+  UNNAMED,
+} from "./data";
 import { Back } from "./art";
 import type { Props } from "./home";
 
@@ -119,7 +128,7 @@ export function EditItem({ data }: Props) {
         await db
           .from("items")
           .update({
-            name: f.get("name"),
+            name: String(f.get("name")).trim() || UNNAMED,
             quantity: Number(f.get("qty")),
             notes: f.get("notes"),
             box_id,
@@ -163,9 +172,9 @@ export function EditItem({ data }: Props) {
       <form className="bottom" onSubmit={save}>
         <input
           name="name"
-          defaultValue={item.name}
+          defaultValue={item.name === UNNAMED ? "" : item.name}
+          placeholder="Item name"
           aria-label="Name"
-          required
         />
         <input
           name="qty"

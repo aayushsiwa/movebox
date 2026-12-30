@@ -9,6 +9,8 @@ import { BoxPage, NewBox, AddItem, Label, Scan } from "./boxes";
 import { Labels } from "./labels";
 import { Toaster } from "sonner";
 import { EditBox, EditItem } from "./edit";
+import { Items } from "./items";
+import { Transfer } from "./transfer";
 import "./style.css";
 
 const client = new QueryClient();
@@ -57,6 +59,8 @@ function Signed({ uid }: { uid: string }) {
       <Route path="/labels" element={<Labels {...p} />} />
       <Route path="/edit/box/:id" element={<EditBox {...p} />} />
       <Route path="/edit/item/:id" element={<EditItem {...p} />} />
+      <Route path="/items" element={<Items {...p} />} />
+      <Route path="/transfer" element={<Transfer {...p} />} />
       <Route path="/scan" element={<Scan {...p} />} />
       <Route path="/add/:id" element={<AddItem {...p} />} />
       <Route path="/box/:id" element={<BoxPage {...p} />} />

@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { TextMorph } from "torph/react";
 import NumberFlow from "@number-flow/react";
 import { motion } from "motion/react";
-import { House, Plus, ScanLine, Printer } from "lucide-react";
-import { Back, PackingBox } from "./art";
+import { House, List, ScanLine, Printer } from "lucide-react";
+import { Back, Fab, PackingBox } from "./art";
 import { db, check, useSave, useRefresh, Img, useHome } from "./data";
 
 export type Props = {
@@ -189,14 +189,15 @@ export function Home({ data }: Props) {
       <Link className="btn" to="/new">
         New box
       </Link>
+      <Fab />
       <nav className="tabs">
         <Link to="/">
           <House />
           Home
         </Link>
-        <Link to="/add/loose">
-          <Plus />
-          Add item
+        <Link to="/items">
+          <List />
+          Items
         </Link>
         <Link className="on" to="/scan">
           <ScanLine />

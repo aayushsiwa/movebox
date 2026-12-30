@@ -3,11 +3,20 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { TextMorph } from "torph/react";
 import QRCode from "qrcode";
 import QrScanner from "qr-scanner";
-import { db, check, upload, useSave, useRefresh, Img, Pick } from "./data";
+import {
+  db,
+  check,
+  upload,
+  useSave,
+  useRefresh,
+  Img,
+  Pick,
+  UNNAMED,
+} from "./data";
 import type { Props } from "./home";
 import { toast } from "sonner";
 import { motion } from "motion/react";
-import { Back } from "./art";
+import { Back, Fab } from "./art";
 
 const NEXT = ["packing", "sealed", "moved", "unpacked"];
 export function NewBox({ data }: Props) {
@@ -220,7 +229,8 @@ export function BoxPage({ data, uid }: Props) {
         <div className="row" key={i.id}>
           <Img path={i.photos[0]?.path} />
           <div>
-            <b>{i.name}</b>
+            <b>{i.name}</b>{" "}
+            {i.is_fragile && <span className="tag danger">fragile</span>}
             <small>
               Qty {i.quantity}, added by{" "}
               {i.created_by === uid
@@ -259,10 +269,8 @@ export function BoxPage({ data, uid }: Props) {
             Show QR label
           </Link>
         )}
-        <Link className="btn" to={`/add/${id}`}>
-          Add item
-        </Link>
       </div>
+      <Fab box={id} />
     </main>
   );
 }
@@ -274,6 +282,31 @@ export function AddItem({ data }: Props) {
   const file = useRef<File | null>(null),
     created = useRef(""),
     [n, setN] = useState(0);
+  const capture = (list: FileList | null) => {
+    const files = Array.from(list ?? []);
+    if (files.length)
+      run(async () => {
+        const hid = data.household.id;
+        for (const photo of files) {
+          const item = check(
+            await db
+              .from("items")
+              .insert({ household_id: hid, box_id: id === "loose" ? null : id })
+              .select("id")
+              .single(),
+          )!;
+          try {
+            await upload(hid, photo, "item", { item_id: item.id });
+          } catch (e) {
+            await db.from("items").delete().eq("id", item.id);
+            throw e;
+          }
+          setN((c) => c + 1);
+        }
+        await refresh();
+        toast.success("Saved. Name them later from Items");
+      });
+  };
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget,
@@ -285,7 +318,8 @@ export function AddItem({ data }: Props) {
       const hid = data.household.id;
       const row = {
         box_id: f.get("box") || null,
-        name: f.get("name"),
+        name: String(f.get("name")).trim() || UNNAMED,
+        is_fragile: f.has("fragile"),
         quantity: Number(f.get("qty")),
         notes: f.get("notes"),
       };
@@ -307,7 +341,7 @@ export function AddItem({ data }: Props) {
       toast.success("Item saved");
       if (more) {
         form.reset();
-        setN(n + 1);
+        setN((c) => c + 1);
       } else go(`/box/${id}`, { replace: true });
     });
   };
@@ -316,13 +350,38 @@ export function AddItem({ data }: Props) {
       <Back to={`/box/${id}`} />
       <h1>Add item</h1>
       {n > 0 && <TextMorph>{`${n} saved`}</TextMorph>}
+      <div className="two">
+        {[
+          ["Snap and save", false],
+          ["Add from gallery", true],
+        ].map(([label, many]) => (
+          <label className="btn soft" key={String(label)}>
+            {label}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              multiple={!!many}
+              capture={many ? undefined : "environment"}
+              disabled={busy}
+              onChange={(e) => {
+                capture(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      <small>
+        {busy ? "Saving…" : "Each photo becomes an item. Or fill in one below."}
+      </small>
       <Pick
         key={n}
         label="Take item photo"
         onFile={(f) => (file.current = f)}
       />
       <form className="bottom" onSubmit={save}>
-        <input name="name" placeholder="Item name" required />
+        <input name="name" placeholder="Item name (optional)" />
         <input
           name="qty"
           type="number"
@@ -344,6 +403,10 @@ export function AddItem({ data }: Props) {
           ))}
         </select>
         <textarea name="notes" placeholder="Notes" />
+        <label>
+          <input type="checkbox" name="fragile" style={{ width: "auto" }} />{" "}
+          Fragile
+        </label>
         {error && <p className="err">{error}</p>}
         <button className="btn soft" value="more" disabled={busy}>
           Save and add another
