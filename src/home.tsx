@@ -136,6 +136,9 @@ export function Home({ data }: Props) {
           />
         </div>
       </section>
+      <Link className="btn soft" to="/checklist">
+        Moving-day checklist
+      </Link>
       <input
         type="search"
         placeholder="Search items or box number"
@@ -162,6 +165,7 @@ export function Home({ data }: Props) {
         .filter(
           (b) => !s || `box ${b.number} ${b.name}`.toLowerCase().includes(s),
         )
+        .sort((a, b) => Number(b.open_first) - Number(a.open_first))
         .map((b) => (
           <Link className="row" key={b.id} to={`/box/${b.id}`}>
             <span className="num">{String(b.number).padStart(2, "0")}</span>
@@ -175,6 +179,7 @@ export function Home({ data }: Props) {
             <span className={`tag ${b.status === "packing" ? "warn" : ""}`}>
               {b.status}
             </span>
+            {b.open_first && <span className="tag warn">open first</span>}
             {b.is_fragile && <span className="tag danger">fragile</span>}
           </Link>
         ))}

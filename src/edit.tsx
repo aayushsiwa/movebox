@@ -42,6 +42,7 @@ export function EditBox({ data }: Props) {
             destination_room: f.get("room"),
             notes: f.get("notes"),
             is_fragile: f.has("fragile"),
+            open_first: f.has("open_first"),
           })
           .eq("id", box.id),
       );
@@ -88,6 +89,15 @@ export function EditBox({ data }: Props) {
             style={{ width: "auto" }}
           />{" "}
           Fragile
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="open_first"
+            defaultChecked={box.open_first}
+            style={{ width: "auto" }}
+          />{" "}
+          Open first
         </label>
         {error && <p className="err">{error}</p>}
         <button className="btn" disabled={busy}>

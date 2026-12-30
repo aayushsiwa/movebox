@@ -173,3 +173,7 @@ create policy photos_remove on storage.objects for delete to authenticated
 
 -- Live updates
 alter publication supabase_realtime add table public.boxes, public.items, public.photos, public.household_members;
+
+-- Open first tag
+alter table public.boxes add column open_first boolean not null default false;
+grant update (open_first) on public.boxes to authenticated;

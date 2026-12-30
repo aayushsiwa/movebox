@@ -15,6 +15,7 @@ export type Box = {
   destination_room: string | null;
   status: string;
   is_fragile: boolean;
+  open_first: boolean;
   notes: string | null;
   photos: Photo[];
 };

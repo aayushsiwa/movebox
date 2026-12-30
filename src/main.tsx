@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 import { EditBox, EditItem } from "./edit";
 import { Items } from "./items";
 import { Transfer } from "./transfer";
+import { Checklist } from "./checklist";
 import "./style.css";
 
 const client = new QueryClient();
@@ -61,6 +62,7 @@ function Signed({ uid }: { uid: string }) {
       <Route path="/edit/item/:id" element={<EditItem {...p} />} />
       <Route path="/items" element={<Items {...p} />} />
       <Route path="/transfer" element={<Transfer {...p} />} />
+      <Route path="/checklist" element={<Checklist {...p} />} />
       <Route path="/scan" element={<Scan {...p} />} />
       <Route path="/add/:id" element={<AddItem {...p} />} />
       <Route path="/box/:id" element={<BoxPage {...p} />} />

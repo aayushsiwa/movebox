@@ -40,6 +40,7 @@ export function NewBox({ data }: Props) {
               destination_room: f.get("room"),
               notes: f.get("notes"),
               is_fragile: f.has("fragile"),
+              open_first: f.has("open_first"),
             })
             .select("id")
             .single(),
@@ -69,6 +70,10 @@ export function NewBox({ data }: Props) {
         <label>
           <input type="checkbox" name="fragile" style={{ width: "auto" }} />{" "}
           Fragile
+        </label>
+        <label>
+          <input type="checkbox" name="open_first" style={{ width: "auto" }} />{" "}
+          Open first
         </label>
         {error && <p className="err">{error}</p>}
         <button className="btn" disabled={busy}>
@@ -103,6 +108,7 @@ export function BoxPage({ data, uid }: Props) {
           {box.name}
           {box.destination_room && `, to ${box.destination_room}`}
           {box.is_fragile && ". Fragile"}
+          {box.open_first && ". Open first"}
           {box.notes && <small>{box.notes}</small>}
         </header>
       ) : (
